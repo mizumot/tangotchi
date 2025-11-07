@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>たんごっち - 英単語育成ゲーム</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+      body {
+ font-family: 'Arial', sans-serif;
+    /* 背景：淡い青（水色）の単色 */
+    background-color: #BBDEFB; 
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+    .app-container {
+    background: #d6f8d6; /* 淡いミントグリーン */
+    border: 2px solid #a5e6a5;
+    border-radius: 25px;
+    padding: 40px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    max-width: 700px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+}
+        .app-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .app-title {
+            font-size: 3em;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .character-section {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 2px solid #dee2e6;
+        }
+
+        .character-display {
+            font-size: 6em;
+            margin-bottom: 15px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .character-info {
+            margin-bottom: 20px;
+        }
+
+        .character-name {
+            font-size: 2em;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .character-level {
+            font-size: 1.3em;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: #e9ecef;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .level-progress {
+            font-size: 1.1em;
+            color: #666;
+        }
+
+        .upload-section {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .upload-title {
+            font-size: 2.5em;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .upload-description {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .upload-description small {
+            color: #888;
+            font-size: 0.9em;
+        }
+
+        .upload-area {
+            border: 3px dashed #ccc;
+            border-radius: 15px;
+            padding: 50px 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #e3f2fd;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            font-size: 1.1em;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .upload-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1em;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .upload-status {
+            font-size: 1.1em;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .upload-status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .upload-status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            font-size: 1.5em;
+            color: #667eea;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .quiz-header {
+            margin-bottom: 30px;
+        }
+
+        .quiz-progress {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .score {
+            font-size: 1.1em;
+            color: #764ba2;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .clear-requirement {
+            font-size: 1em;
+            color: #28a745;
+            font-weight: bold;
+            padding: 10px;
+            background: #d4edda;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .question-section {
+            margin-bottom: 30px;
+        }
+
+        .question {
+            font-size: 3em;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .option:hover::before {
+            left: 100%;
+        }
+
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .next-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .next-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .final-result {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .result-character {
+            font-size: 8em;
+            margin-bottom: 20px;
+            animation: bounce 1s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+
+        .result-title {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .result-title.success {
+            color: #28a745;
+        }
+
+        .result-title.fail {
+            color: #dc3545;
+        }
+
+        .result-score {
+            font-size: 1.8em;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .result-message {
+            font-size: 1.3em;
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            line-height: 1.6;
+        }
+
+        .result-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .result-message.fail {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .level-up-animation {
+            animation: levelUp 2s ease-in-out;
+        }
+
+        @keyframes levelUp {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .restart-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            margin: 5px;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .main-menu-btn {
+            background: linear-gradient(45deg, #6c757d, #5a6268);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            margin: 5px;
+        }
+
+        .main-menu-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .stats-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stats-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            .question {
+                font-size: 2em;
+            }
+            
+            .app-title {
+                font-size: 2.5em;
+            }
+
+            .character-display {
+                font-size: 4em;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div id="main-menu" class="main-menu">
+            <h1 class="app-title">🌟 たんごっち 🌟 </h1>
+            <div class="character-section">
+                <div class="character-display" id="main-character">🥚</div>
+                <div class="character-info">
+                    <div class="character-name" id="main-character-name">たんごっち</div>
+                    <div class="character-level" id="main-character-level">レベル 1</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="main-progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="level-progress" id="main-level-progress">0 / 5 レベルクリア</div>
+                </div>
+            </div>
+            
+            <div class="stats-section">
+                <div class="stats-title">📊 統計</div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-cleared">0</div>
+                        <div class="stat-label">クリア回数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-attempts">0</div>
+                        <div class="stat-label">挑戦回数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="success-rate">0%</div>
+                        <div class="stat-label">成功率</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="highest-level">1</div>
+                        <div class="stat-label">最高レベル</div>
+                    </div>
+                </div>
+            </div>
+            
+            <button id="start-quiz-btn" class="restart-btn">🎯 クイズを始める</button>
+        </div>
+
+        <div id="upload-section" class="upload-section" style="display: none;">
+            <h2 class="upload-title">📚 アップロード 📚</h2>
+            <div class="upload-description">
+                Excelファイルをアップロードしてクイズを開始しましょう！<br>
+                <small>ファイル形式：INDEX, q(英単語), level, correct(日本語訳)</small>
+            </div>
+            <div class="upload-area" id="upload-area">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text">
+                    <strong>ファイルをここにドロップ</strong><br>
+                    または<br>
+                    <button class="upload-btn" id="upload-btn">ファイルを選択</button>
+                </div>
+                <input type="file" id="file-input" accept=".xlsx,.xls" style="display: none;">
+            </div>
+
+            <!-- 追加：レベル選択（任意） -->
+            <div id="level-select" style="margin:10px 0;">
+              <span style="font-weight:bold;">レベル選択：</span>
+              <label style="margin-right:8px;"><input type="radio" name="lv" value="" checked> すべて</label>
+              <label style="margin-right:8px;"><input type="radio" name="lv" value="A"> A</label>
+              <label style="margin-right:8px;"><input type="radio" name="lv" value="B"> B</label>
+              <label style="margin-right:8px;"><input type="radio" name="lv" value="C"> C</label>
+              <label style="margin-right:8px;"><input type="radio" name="lv" value="D"> D</label>
+            </div>
+
+            <div id="upload-status" class="upload-status"></div>
+            <button id="start-quiz-from-upload-btn" class="restart-btn">クイズ開始！</button>
+        </div>
+        
+        <div id="loading" class="loading" style="display: none;">
+            <div>📚 クイズデータを読み込み中...</div>
+        </div>
+        
+        <div id="quiz-content" style="display: none;">
+            <div class="quiz-header">
+                <h1 class="app-title">🌟 たんごっち 🌟</h1>
+                <div class="character-section">
+                    <div class="character-display" id="quiz-character">🥚</div>
+                    <div class="character-info">
+                        <div class="character-name" id="quiz-character-name">たんごっち</div>
+                        <div class="character-level" id="quiz-character-level">レベル 1</div>
+                    </div>
+                </div>
+                <div class="quiz-progress">
+                    問題 <span id="current-question">1</span> / <span id="total-questions">10</span>
+                </div>
+                <div class="score">
+                    正解数: <span id="correct-count">0</span>
+                </div>
+                <div class="clear-requirement">
+                    レベルクリア条件: 10問中8問正解
+                </div>
+            </div>
+            
+            <div class="question-section">
+                <div class="question" id="question-word"></div>
+                <div class="question-text">この英単語の意味は？</div>
+            </div>
+            
+            <div class="options" id="options-container"></div>
+            
+            <button id="next-btn" class="next-btn" disabled>次の問題</button>
+        </div>
+        
+        <div id="final-result" class="final-result" style="display: none;">
+            <div class="result-character" id="result-character">🥚</div>
+            <div class="result-title" id="result-title">結果発表！</div>
+            <div class="result-score" id="result-score-text"></div>
+            <div class="result-message" id="result-message"></div>
+            <button id="restart-btn" class="restart-btn">🔄 再挑戦</button>
+            <button id="main-menu-btn" class="main-menu-btn">🏠 メインメニュー</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        // IndexedDBのセットアップ
+        class GameDatabase {
+            constructor() {
+                this.dbName = 'TangochiDB';
+                this.version = 1;
+                this.db = null;
+            }
+
+            async init() {
+                return new Promise((resolve, reject) => {
+                    const request = indexedDB.open(this.dbName, this.version);
+                    
+                    request.onerror = () => reject(request.error);
+                    request.onsuccess = () => {
+                        this.db = request.result;
+                        resolve();
+                    };
+                    
+                    request.onupgradeneeded = (event) => {
+                        const db = event.target.result;
+                        
+                        // プレイヤーデータストア
+                        if (!db.objectStoreNames.contains('playerData')) {
+                            const playerStore = db.createObjectStore('playerData', { keyPath: 'id' });
+                            playerStore.put({
+                                id: 'main',
+                                level: 1,
+                                experience: 0,
+                                totalCleared: 0,
+                                totalAttempts: 0,
+                                highestLevel: 1
+                            });
+                        }
+                    };
+                });
+            }
+
+            async getPlayerData() {
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['playerData'], 'readonly');
+                    const store = transaction.objectStore('playerData');
+                    const request = store.get('main');
+                    
+                    request.onsuccess = () => {
+                        resolve(request.result || {
+                            id: 'main',
+                            level: 1,
+                            experience: 0,
+                            totalCleared: 0,
+                            totalAttempts: 0,
+                            highestLevel: 1
+                        });
+                    };
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            async savePlayerData(data) {
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['playerData'], 'readwrite');
+                    const store = transaction.objectStore('playerData');
+                    const request = store.put(data);
+                    
+                    request.onsuccess = () => resolve();
+                    request.onerror = () => reject(request.error);
+                });
+            }
+        }
+
+        // キャラクター管理クラス
+        class TangochiCharacter {
+            constructor() {
+                this.stages = [
+                    { level: 1, emoji: '🥚', name: 'たまご' },
+                    { level: 2, emoji: '🐣', name: 'ひよこ' },
+                    { level: 3, emoji: '🐤', name: 'ヒナ' },
+                    { level: 4, emoji: '🐥', name: 'コヒナ' },
+                    { level: 5, emoji: '🐦', name: 'トリ' },
+                    { level: 6, emoji: '🦅', name: 'ワシ' },
+                    { level: 7, emoji: '🦉', name: 'フクロウ' },
+                    { level: 8, emoji: '🦚', name: 'クジャク' },
+                    { level: 9, emoji: '🐲', name: 'ドラゴン' },
+                    { level: 10, emoji: '👑', name: 'キング' }
+                ];
+            }
+
+            getCharacterInfo(level) {
+                const stage = this.stages.find(s => s.level === level) || this.stages[0];
+                return stage;
+            }
+
+            getNextLevelRequirement(level) {
+                return level * 5; // レベル×5回クリアで次のレベル
+            }
+        }
+
+        // メインゲームクラス
+        class TangochiGame {
+            constructor() {
+                this.db = new GameDatabase();
+                this.character = new TangochiCharacter();
+                this.allQuestions = [];
+                this.questions = [];
+                this.currentQuestionIndex = 0;
+                this.score = 0;
+                this.selectedAnswer = null;
+                this.isAnswered = false;
+                this.uploadedFile = null;
+                this.questionsPerSet = 10;
+                this.clearThreshold = 8;
+                this.playerData = null;
+
+                // 追加：レベルフィルタと利用可能レベル
+                this.currentLevelFilter = null;     // 'A'|'B'|'C'|'D'|null
+                this.availableLevels = new Set();   // 読み込み後に更新
+
+                // 連続セットの重複抑制用（任意）
+                this.prevSetWords = new Set();
+                
+                this.init();
+            }
+
+            async init() {
+                await this.db.init();
+                await this.loadPlayerData();
+                this.updateMainMenu();
+                this.setupEventListeners();
+            }
+
+            async loadPlayerData() {
+                this.playerData = await this.db.getPlayerData();
+            }
+
+            async savePlayerData() {
+                await this.db.savePlayerData(this.playerData);
+            }
+
+            updateMainMenu() {
+                const characterInfo = this.character.getCharacterInfo(this.playerData.level);
+                const nextLevelReq = this.character.getNextLevelRequirement(this.playerData.level);
+                let progressPercent = 0;
+                if (nextLevelReq > 0) {
+                    progressPercent = (this.playerData.experience / nextLevelReq) * 100;
+                }
+                
+                document.getElementById('main-character').textContent = characterInfo.emoji;
+                document.getElementById('main-character-name').textContent = characterInfo.name;
+                document.getElementById('main-character-level').textContent = `レベル ${this.playerData.level}`;
+                document.getElementById('main-progress-fill').style.width = `${progressPercent}%`;
+                document.getElementById('main-level-progress').textContent = `${this.playerData.experience} / ${nextLevelReq} レベルクリア`;
+                
+                // 統計更新
+                document.getElementById('total-cleared').textContent = this.playerData.totalCleared;
+                document.getElementById('total-attempts').textContent = this.playerData.totalAttempts;
+                const successRate = this.playerData.totalAttempts > 0 ? 
+                    Math.round((this.playerData.totalCleared / this.playerData.totalAttempts) * 100) : 0;
+                document.getElementById('success-rate').textContent = `${successRate}%`;
+                document.getElementById('highest-level').textContent = this.playerData.highestLevel;
+            }
+
+            setupEventListeners() {
+                document.getElementById('start-quiz-btn').addEventListener('click', () => {
+                    this.showUploadSection();
+                });
+
+                // アップロード関連
+                const uploadArea = document.getElementById('upload-area');
+                const fileInput = document.getElementById('file-input');
+                const uploadBtn = document.getElementById('upload-btn');
+                const startQuizFromUploadBtn = document.getElementById('start-quiz-from-upload-btn');
+
+                uploadBtn.addEventListener('click', () => fileInput.click());
+                fileInput.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) this.handleFile(file);
+                });
+
+                uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.add('dragover');
+                });
+
+                uploadArea.addEventListener('dragleave', () => {
+                    uploadArea.classList.remove('dragover');
+                });
+
+                uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.remove('dragover');
+                    const file = e.dataTransfer.files[0];
+                    if (file) this.handleFile(file);
+                });
+
+                startQuizFromUploadBtn.addEventListener('click', async () => {
+                    if (!this.uploadedFile) {
+                        this.showUploadStatus('error', '先にExcelファイルをアップロードしてください。');
+                        return;
+                    }
+                    try {
+                        this.showLoadingScreen('クイズデータを読み込み中...');
+                        await this.loadQuizData();
+                        if (this.allQuestions.length === 0) {
+                            this.showUploadStatus('error', '有効な問題が見つかりませんでした。ファイルの内容を確認してください。');
+                            this.showUploadSection();
+                            return;
+                        }
+                        this.startNewQuiz();
+                    } catch (error) {
+                        this.showUploadStatus('error', `ファイルの読み込みに失敗しました: ${error.message}`);
+                        this.showUploadSection();
+                        console.error('ファイルの読み込みに失敗しました:', error);
+                    }
+                });
+
+                // 追加：レベル選択（ラジオ）
+                document.querySelectorAll('input[name="lv"]').forEach(r => {
+                    r.addEventListener('change', (e) => {
+                        const val = e.target.value?.toUpperCase();
+                        this.currentLevelFilter = val ? val : null; // 空なら全レベル
+                    });
+                });
+
+                // ゲーム関連
+                document.getElementById('next-btn').addEventListener('click', () => this.nextQuestion());
+                document.getElementById('restart-btn').addEventListener('click', () => this.showUploadSection());
+                document.getElementById('main-menu-btn').addEventListener('click', () => this.showMainMenu());
+            }
+
+            showMainMenu() {
+                this.uploadedFile = null;
+                this.allQuestions = [];
+                this.questions = [];
+                document.getElementById('file-input').value = '';
+                
+                document.getElementById('main-menu').style.display = 'block';
+                document.getElementById('upload-section').style.display = 'none';
+                document.getElementById('quiz-content').style.display = 'none';
+                document.getElementById('final-result').style.display = 'none';
+                document.getElementById('loading').style.display = 'none';
+                this.updateMainMenu();
+            }
+
+            showUploadSection() {
+                document.getElementById('main-menu').style.display = 'none';
+                document.getElementById('upload-section').style.display = 'block';
+                document.getElementById('upload-status').style.display = 'none';
+            }
+            
+            showLoadingScreen(message) {
+                document.getElementById('upload-section').style.display = 'none';
+                document.getElementById('quiz-content').style.display = 'none';
+                document.getElementById('loading').style.display = 'block';
+                document.querySelector('#loading div').textContent = message;
+            }
+
+            async handleFile(file) {
+                if (!file.name.match(/\.(xlsx|xls)$/i)) {
+                    this.showUploadStatus('error', 'Excelファイル(.xlsx, .xls)を選択してください。');
+                    this.uploadedFile = null;
+                    return;
+                }
+
+                this.uploadedFile = file;
+                this.showUploadStatus('success', `${file.name} を読み込みました。「クイズ開始！」ボタンを押してください。`);
+            }
+
+            showUploadStatus(type, message) {
+                const uploadStatus = document.getElementById('upload-status');
+                uploadStatus.className = `upload-status ${type}`;
+                uploadStatus.textContent = message;
+                uploadStatus.style.display = 'block';
+            }
+
+
+            async loadQuizData() {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    
+                    reader.onload = (e) => {
+                        try {
+                            const data = new Uint8Array(e.target.result);
+                            const workbook = XLSX.read(data, { type: 'array' });
+                            const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                            const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+                            if (jsonData.length < 2) {
+                                reject(new Error('有効なデータが不足しています。'));
+                                return;
+                            }
+
+                            const headerRow = jsonData[0].map(h => h?.toString().toLowerCase().trim());
+                            const qColIndex = headerRow.indexOf('q');
+                            const correctColIndex = headerRow.indexOf('correct');
+                            const levelColIndex = headerRow.indexOf('level'); // 追加：level 列（任意）
+                            
+                            if (qColIndex === -1 || correctColIndex === -1) {
+                                reject(new Error('必須の列 (q, correct) が見つかりません。'));
+                                return;
+                            }
+                            
+                            this.allQuestions = jsonData.slice(1).map(row => ({
+                                word: row[qColIndex]?.toString().trim() || '',
+                                correct: row[correctColIndex]?.toString().trim() || '',
+                                level: levelColIndex !== -1 ? (row[levelColIndex]?.toString().trim().toUpperCase() || null) : null
+                            })).filter(q => q.word && q.correct);
+
+                            // 利用可能なレベル集合を更新
+                            this.availableLevels = new Set(this.allQuestions
+                                .map(q => q.level)
+                                .filter(lv => !!lv));
+
+                            console.log(`${this.allQuestions.length}個の問題を読み込みました`);
+                            resolve();
+                        } catch (error) {
+                            reject(error);
+                        }
+                    };
+                    
+                    reader.onerror = () => reject(new Error('ファイルの読み込みに失敗しました'));
+                    reader.readAsArrayBuffer(this.uploadedFile);
+                });
+            }
+
+            startNewQuiz() {
+                this.startNewSet();
+                this.showQuiz();
+                this.displayQuestion();
+            }
+
+            startNewSet() {
+                // ベースプール（レベルでフィルタ）
+                let pool = [...this.allQuestions];
+                if (this.currentLevelFilter) {
+                    const target = this.currentLevelFilter;
+                    const filtered = pool.filter(q => (q.level || '').toUpperCase() === target);
+                    // 足りなければ全体にフォールバック
+                    pool = filtered.length >= this.questionsPerSet ? filtered : pool;
+                }
+
+                // フィッシャー–イェーツでシャッフル
+                for (let i = pool.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pool[i], pool[j]] = [pool[j], pool[i]];
+                }
+
+                // 直前セットの語を避けつつピック（prevSetWords 使用）
+                const freshFirst = this.prevSetWords ? pool.filter(q => !this.prevSetWords.has(q.word)) : pool;
+                const fallback = this.prevSetWords ? pool.filter(q => this.prevSetWords.has(q.word)) : [];
+                const picked = [];
+
+                for (const q of [...freshFirst, ...fallback]) {
+                    if (!picked.some(p => p.word === q.word)) picked.push(q);
+                    if (picked.length >= Math.min(this.questionsPerSet, pool.length)) break;
+                }
+
+                this.questions = picked;
+                this.prevSetWords = new Set(picked.map(q => q.word));
+
+                this.currentQuestionIndex = 0;
+                this.score = 0;
+                this.selectedAnswer = null;
+                this.isAnswered = false;
+            }
+
+            showQuiz() {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('quiz-content').style.display = 'block';
+                
+                const characterInfo = this.character.getCharacterInfo(this.playerData.level);
+                document.getElementById('quiz-character').textContent = characterInfo.emoji;
+                document.getElementById('quiz-character-name').textContent = characterInfo.name;
+                document.getElementById('quiz-character-level').textContent = `レベル ${this.playerData.level}`;
+                
+                document.getElementById('total-questions').textContent = this.questions.length;
+            }
+
+            displayQuestion() {
+                if (this.currentQuestionIndex >= this.questions.length) {
+                    this.showResult();
+                    return;
+                }
+
+                const currentQuestion = this.questions[this.currentQuestionIndex];
+                document.getElementById('question-word').textContent = currentQuestion.word;
+                document.getElementById('current-question').textContent = this.currentQuestionIndex + 1;
+                document.getElementById('correct-count').textContent = this.score;
+
+                this.createOptions(currentQuestion);
+                this.isAnswered = false;
+                this.selectedAnswer = null;
+                document.getElementById('next-btn').disabled = true;
+            }
+
+            createOptions(currentQuestion) {
+                const optionsContainer = document.getElementById('options-container');
+                optionsContainer.innerHTML = '';
+
+                const correctAns = currentQuestion.correct;
+                const targetLevel = (currentQuestion.level || '').toUpperCase();
+
+                const sameLevelPool = this.allQuestions.filter(q =>
+                    q.correct !== correctAns &&
+                    (q.level || '').toUpperCase() === targetLevel
+                );
+                const otherPool = this.allQuestions.filter(q =>
+                    q.correct !== correctAns &&
+                    (q.level || '').toUpperCase() !== targetLevel
+                );
+
+                const toText = s => s.normalize?.('NFKC').trim() || s.trim();
+                const pickUnique = (arr, need, usedSet) => {
+                    const shuffled = [...arr];
+                    for (let i = shuffled.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                    }
+                    const out = [];
+                    for (const q of shuffled) {
+                        const t = toText(q.correct);
+                        if (!usedSet.has(t)) {
+                            usedSet.add(t);
+                            out.push(q.correct);
+                            if (out.length >= need) break;
+                        }
+                    }
+                    return out;
+                };
+
+                const used = new Set([toText(correctAns)]);
+                const distractors = [
+                    ...pickUnique(sameLevelPool, 3, used),
+                    ...pickUnique(otherPool, 3, used)
+                ].slice(0, 3);
+
+                const options = [correctAns, ...distractors];
+                while (options.length < 4) options.push('-----');
+
+                for (let i = options.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [options[i], options[j]] = [options[j], options[i]];
+                }
+
+                options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.className = 'option';
+                    button.textContent = option;
+                    button.addEventListener('click', () => this.selectAnswer(option, correctAns));
+                    optionsContainer.appendChild(button);
+                });
+            }
+
+            selectAnswer(selectedOption, correctAnswer) {
+                if (this.isAnswered) return;
+
+                this.isAnswered = true;
+                this.selectedAnswer = selectedOption;
+
+                const options = document.querySelectorAll('.option');
+                options.forEach(option => {
+                    option.classList.add('disabled');
+                    if (option.textContent === correctAnswer) {
+                        option.classList.add('correct');      // 正解をハイライト
+                    } else if (option.textContent === selectedOption) {
+                        option.classList.add('incorrect');    // 選んだ誤答をハイライト
+                    }
+                });
+
+                if (selectedOption === correctAnswer) {
+                    this.score++;
+                    document.getElementById('correct-count').textContent = this.score;
+                }
+
+                document.getElementById('next-btn').disabled = false;
+            }
+
+
+            nextQuestion() {
+                this.currentQuestionIndex++;
+                this.displayQuestion();
+            }
+
+            async showResult() {
+                document.getElementById('quiz-content').style.display = 'none';
+                document.getElementById('final-result').style.display = 'block';
+                
+                const percentage = Math.round((this.score / this.questions.length) * 100);
+                const isSuccess = this.score >= this.clearThreshold;
+                
+                this.playerData.totalAttempts++;
+                
+                if (isSuccess) {
+                    this.playerData.totalCleared++;
+                    this.playerData.experience++;
+                    
+                    const nextLevelReq = this.character.getNextLevelRequirement(this.playerData.level);
+                    if (this.playerData.experience >= nextLevelReq) {
+                        this.playerData.level++;
+                        this.playerData.experience = 0;
+                        if (this.playerData.level > this.playerData.highestLevel) {
+                            this.playerData.highestLevel = this.playerData.level;
+                        }
+                    }
+                }
+                
+                await this.savePlayerData();
+                
+                const characterInfo = this.character.getCharacterInfo(this.playerData.level);
+                document.getElementById('result-character').textContent = characterInfo.emoji;
+                document.getElementById('result-score-text').textContent = `${this.score} / ${this.questions.length} 問正解 (${percentage}%)`;
+                
+                const resultTitle = document.getElementById('result-title');
+                const resultMessage = document.getElementById('result-message');
+                
+                if (isSuccess) {
+                    resultTitle.textContent = '🎉 レベルクリア！';
+                    resultTitle.className = 'result-title success';
+                    resultMessage.textContent = `おめでとうございます！${characterInfo.name}が喜んでいます！継続して学習を続けましょう。`;
+                    resultMessage.className = 'result-message success';
+                    
+                    document.getElementById('result-character').classList.add('level-up-animation');
+                } else {
+                    resultTitle.textContent = '💪 もう少し！';
+                    resultTitle.className = 'result-title fail';
+                    resultMessage.textContent = `${this.clearThreshold}問正解でレベルクリアです。${characterInfo.name}は次回に期待しています！`;
+                    resultMessage.className = 'result-message fail';
+                }
+            }
+
+            restartQuiz() {
+                this.showUploadSection();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new TangochiGame();
+        });
+    </script>
+</body>
+</html>
